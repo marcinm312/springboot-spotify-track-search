@@ -7,8 +7,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,7 +27,7 @@ import org.springframework.security.oauth2.server.resource.introspection.OpaqueT
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -44,7 +42,7 @@ public class WebSecurityConfig {
 	@Order(1)
 	public static class ApiWebSecurityConfig {
 
-		private final RestTemplate restTemplate;
+		private final RestClient restClient;
 
 		@Bean
 		SecurityFilterChain apiFilterChain(HttpSecurity http) {
@@ -84,17 +82,14 @@ public class WebSecurityConfig {
 		private OpaqueTokenIntrospector spotifyIntrospector() {
 
 			return token -> {
-				HttpHeaders headers = new HttpHeaders();
-				headers.setBearerAuth(token);
-
 				ResponseEntity<Map<String, Object>> response;
 				try {
-					response = restTemplate.exchange(
-							"https://api.spotify.com/v1/me",
-							HttpMethod.GET,
-							new HttpEntity<>(headers),
-							new ParameterizedTypeReference<>() {}
-					);
+					response = restClient
+							.get()
+							.uri("https://api.spotify.com/v1/me")
+							.headers(headers -> headers.setBearerAuth(token))
+							.retrieve()
+							.toEntity(new ParameterizedTypeReference<>() {});
 				} catch (Exception _) {
 					throw new OAuth2AuthenticationException(new OAuth2Error("invalid_token"),
 							"Spotify token introspection failed");

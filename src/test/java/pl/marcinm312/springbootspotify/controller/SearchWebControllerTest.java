@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -18,7 +19,6 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 import pl.marcinm312.springbootspotify.model.dto.SpotifyTrackDto;
 import pl.marcinm312.springbootspotify.testdataprovider.ResponseReaderFromFile;
@@ -38,6 +38,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@Import(MockRestClientTestConfiguration.class)
 @AutoConfigureMockMvc(print = MockMvcPrint.SYSTEM_OUT, printOnlyOnFailure = false)
 class SearchWebControllerTest {
 
@@ -47,16 +48,14 @@ class SearchWebControllerTest {
 	@Autowired
 	private ClientRegistrationRepository clientRegistrationRepository;
 
-	private MockRestServiceServer mockServer;
-
 	@Autowired
-	private RestTemplate restTemplate;
+	private MockRestServiceServer mockServer;
 
 	private final OAuth2User exampleOauth2User = UserDataProvider.getOAuth2User();
 
 	@BeforeEach
 	void setup() {
-		mockServer = MockRestServiceServer.createServer(restTemplate);
+		mockServer.reset();
 	}
 
 	@Test
