@@ -10,12 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.client.RestTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import pl.marcinm312.springbootspotify.testdataprovider.ResponseReaderFromFile;
@@ -36,16 +36,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(MockRestClientTestConfiguration.class)
 @AutoConfigureMockMvc(print = MockMvcPrint.SYSTEM_OUT, printOnlyOnFailure = false)
 class SearchApiControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
 
-	private MockRestServiceServer mockServer;
-
 	@Autowired
-	private RestTemplate restTemplate;
+	private MockRestServiceServer mockServer;
 
 	private final ObjectMapper mapper = new ObjectMapper();
 
@@ -53,7 +52,7 @@ class SearchApiControllerTest {
 
 	@BeforeEach
 	void setup() {
-		mockServer = MockRestServiceServer.createServer(restTemplate);
+		mockServer.reset();
 	}
 
 	@Test

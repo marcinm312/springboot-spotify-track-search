@@ -6,7 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 import pl.marcinm312.springbootspotify.exception.SpotifyException;
 import pl.marcinm312.springbootspotify.exception.ValidationException;
@@ -23,7 +23,7 @@ import java.util.List;
 @Service
 public class SpotifyTracksClient {
 
-	private final RestTemplate restTemplate;
+	private final RestClient restClient;
 
 	public List<SpotifyTrackDto> getTracksByAuthor(String token, String authorName) {
 
@@ -51,25 +51,26 @@ public class SpotifyTracksClient {
 
 	private ResponseEntity<SpotifyAlbum> getSpotifyAlbumResponseEntity(String authorName, String jwt) {
 
-		HttpHeaders httpHeaders = new HttpHeaders();
-		if (jwt != null) {
-			httpHeaders.add("Authorization", "Bearer " + jwt);
-		}
-		HttpEntity<Object> httpEntity = new HttpEntity<>(httpHeaders);
-
 		String url = "https://api.spotify.com/v1/search?q=" + authorName.trim().replace(" ", "%20")
 				+ "&type=track&market=PL&limit=50&offset=0";
 		log.info("url={}", url);
 		if (!StringMethods.isValidUrl(url)) {
-			throw new ValidationException("Pole wyszukiwania zawiera niedozwolone znaki! Usuń je i spróbuj ponownie");
+			String errorMessage = "Pole wyszukiwania zawiera niedozwolone znaki! Usuń je i spróbuj ponownie";
+			log.warn(errorMessage);
+			throw new ValidationException(errorMessage);
 		}
 
 		try {
-			return restTemplate.exchange(
-					url,
-					HttpMethod.GET,
-					httpEntity,
-					SpotifyAlbum.class);
+			return restClient
+					.get()
+					.uri(url)
+					.headers(headers -> {
+						if (jwt != null) {
+							headers.setBearerAuth(jwt);
+						}
+					})
+					.retrieve()
+					.toEntity(SpotifyAlbum.class);
 		} catch (HttpClientErrorException e) {
 			log.error(e.getMessage(), e);
 			throw new ResponseStatusException(e.getStatusCode(), e.getMessage(), e);

@@ -59,8 +59,13 @@ public class SearchWebController {
 			} else {
 				errorMessage = errorMessage.replace("<EOL>", "");
 			}
-		} catch (ValidationException | SpotifyException exc) {
+		} catch (ValidationException exc) {
 			errorMessage = String.format(SEARCH_ERROR_FORMAT, exc.getMessage());
+			log.warn(errorMessage);
+			response.setStatus(exc.getHttpStatus());
+		} catch (SpotifyException exc) {
+			errorMessage = String.format(SEARCH_ERROR_FORMAT, exc.getMessage());
+			log.error(errorMessage, exc);
 			response.setStatus(exc.getHttpStatus());
 		} catch (NullPointerException exc) {
 			errorMessage = String.format(SEARCH_ERROR_FORMAT, exc.getMessage());
