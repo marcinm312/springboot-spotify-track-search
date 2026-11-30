@@ -55,7 +55,9 @@ public class SpotifyTracksClient {
 				+ "&type=track&market=PL&limit=50&offset=0";
 		log.info("url={}", url);
 		if (!StringMethods.isValidUrl(url)) {
-			throw new ValidationException("Pole wyszukiwania zawiera niedozwolone znaki! Usuń je i spróbuj ponownie");
+			String errorMessage = "Pole wyszukiwania zawiera niedozwolone znaki! Usuń je i spróbuj ponownie";
+			log.warn(errorMessage);
+			throw new ValidationException(errorMessage);
 		}
 
 		try {
